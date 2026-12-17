@@ -4,1452 +4,401 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ChronoX - Premium Timer</title>
-
+<title>Chrono - Smart Timer</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700&display=swap');
-
-:root {
-    --bg: #090d18;
-    --panel: rgba(22,29,48,.82);
-    --text: #f4f6ff;
-    --muted: #929bb4;
-    --accent: #8b5cf6;
-    --accent2: #06b6d4;
-    --border: rgba(255,255,255,.09);
-    --input: #11182a;
-    --shadow: rgba(0,0,0,.3);
-}
-
-body.light {
-    --bg: #f0f3fb;
-    --panel: rgba(255,255,255,.88);
-    --text: #182139;
-    --muted: #69748c;
-    --border: rgba(20,30,60,.12);
-    --input: #eef1fa;
-    --shadow: rgba(30,40,80,.08);
-}
-
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
-}
-
-html { scroll-behavior: smooth; }
-
-body {
-    min-height: 100vh;
-    background:
-        radial-gradient(circle at 15% 15%,rgba(139,92,246,.14),transparent 35%),
-        radial-gradient(circle at 85% 80%,rgba(6,182,212,.10),transparent 35%),
-        var(--bg);
-    color: var(--text);
-    font-family: 'Inter',sans-serif;
-    transition: background .3s,color .3s;
-}
-
-button,input { font: inherit; }
-
-button { cursor: pointer; }
-
-.navbar {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 17px 7%;
-    background: var(--panel);
-    backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--border);
-}
-
-.logo {
-    font-size: 23px;
-    font-weight: 800;
-    letter-spacing: -1px;
-}
-
-.logo span { color: var(--accent); }
-
-.nav-links {
-    display: flex;
-    gap: 9px;
-    align-items: center;
-}
-
-.nav-links a {
-    color: var(--muted);
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 600;
-    padding: 10px 13px;
-    border-radius: 9px;
-    transition: .2s;
-}
-
-.nav-links a:hover,
-.nav-links a.active {
-    color: var(--text);
-    background: rgba(139,92,246,.16);
-}
-
-.nav-actions { display:flex; gap:9px; }
-
-.icon-btn {
-    background: var(--input);
-    border: 1px solid var(--border);
-    color: var(--text);
-    padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 17px;
-}
-
-.container {
-    max-width: 1050px;
-    margin: auto;
-    padding: 45px 20px 65px;
-}
-
-.hero {
-    text-align: center;
-    margin-bottom: 35px;
-}
-
-.eyebrow {
-    display: inline-block;
-    color: #b69aff;
-    background: rgba(139,92,246,.12);
-    border: 1px solid rgba(139,92,246,.25);
-    border-radius: 30px;
-    padding: 7px 15px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 2px;
-    margin-bottom: 15px;
-}
-
-.hero h1 {
-    font-size: clamp(30px,5vw,48px);
-    font-weight: 800;
-    letter-spacing: -2px;
-}
-
-.hero h1 span {
-    background: linear-gradient(90deg,#a78bfa,#22d3ee);
-    -webkit-background-clip: text;
-    color: transparent;
-}
-
-.hero p {
-    color: var(--muted);
-    margin-top: 12px;
-    font-size: 14px;
-}
-
-.clock {
-    margin-top: 17px;
-    color: var(--muted);
-    font-size: 13px;
-}
-
-.section {
-    display: none;
-    animation: fade .35s ease;
-}
-
-.section.active { display: block; }
-
-@keyframes fade {
-    from { opacity:0; transform:translateY(10px); }
-    to { opacity:1; transform:translateY(0); }
-}
-
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    padding: 30px;
-    box-shadow: 0 20px 60px var(--shadow);
-    backdrop-filter: blur(20px);
-}
-
-.panel-title {
-    text-align: center;
-    font-size: 19px;
-    font-weight: 700;
-    margin-bottom: 7px;
-}
-
-.subtitle {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-}
-
-.timer-circle {
-    width: 285px;
-    height: 285px;
-    margin: 30px auto;
-    position: relative;
-    display: grid;
-    place-items: center;
-}
-
-.timer-circle svg {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    transform: rotate(-90deg);
-}
-
-.timer-circle circle {
-    fill: none;
-    stroke-width: 7;
-}
-
-.track { stroke: var(--border); }
-
-.progress {
-    stroke: url(#gradient);
-    stroke-linecap: round;
-    stroke-dasharray: 816.8;
-    stroke-dashoffset: 0;
-    transition: stroke-dashoffset .5s linear;
-}
-
-.timer-content {
-    text-align: center;
-    z-index: 1;
-}
-
-.timer-display {
-    font-family: 'Orbitron',sans-serif;
-    font-size: clamp(34px,7vw,43px);
-    font-weight: 600;
-    letter-spacing: 2px;
-    font-variant-numeric: tabular-nums;
-}
-
-.timer-label {
-    color: var(--muted);
-    font-size: 11px;
-    letter-spacing: 3px;
-    margin-top: 13px;
-}
-
-.finished {
-    color: #22d3ee;
-    animation: pulse 1s infinite alternate;
-}
-
-@keyframes pulse {
-    to { text-shadow: 0 0 25px #06b6d4; transform:scale(1.06); }
-}
-
-.input-section {
-    max-width: 440px;
-    margin: auto;
-}
-
-.input-label {
-    text-align: center;
-    font-size: 12px;
-    color: var(--muted);
-    margin-bottom: 12px;
-}
-
-.time-inputs {
-    display: grid;
-    grid-template-columns: repeat(3,1fr);
-    gap: 12px;
-}
-
-.time-inputs input {
-    width: 100%;
-    background: var(--input);
-    color: var(--text);
-    border: 1px solid var(--border);
-    padding: 15px 5px;
-    text-align: center;
-    font-size: 23px;
-    border-radius: 12px;
-    outline: none;
-}
-
-.time-inputs input:focus {
-    border-color: var(--accent);
-}
-
-.input-caption {
-    text-align: center;
-    color: var(--muted);
-    font-size: 11px;
-    margin-top: 7px;
-}
-
-.presets {
-    display: flex;
-    justify-content: center;
-    gap: 9px;
-    flex-wrap: wrap;
-    margin: 25px 0;
-}
-
-.preset {
-    border: 1px solid var(--border);
-    background: var(--input);
-    color: var(--muted);
-    padding: 9px 14px;
-    border-radius: 9px;
-    font-size: 12px;
-    transition: .2s;
-}
-
-.preset:hover,.preset.selected {
-    background: rgba(139,92,246,.2);
-    border-color: var(--accent);
-    color: var(--text);
-}
-
-.controls {
-    display: flex;
-    justify-content: center;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 20px;
-}
-
-.btn {
-    border: 1px solid var(--border);
-    padding: 12px 21px;
-    border-radius: 11px;
-    color: var(--text);
-    background: var(--input);
-    font-weight: 600;
-    font-size: 13px;
-    transition: .2s;
-}
-
-.btn:hover {
-    transform: translateY(-3px);
-    filter: brightness(1.2);
-}
-
-.btn:active { transform: scale(.96); }
-
-.primary {
-    border: none;
-    color: white;
-    background: linear-gradient(110deg,#8b5cf6,#6366f1);
-    box-shadow: 0 5px 20px rgba(139,92,246,.2);
-}
-
-.danger { color:#fb7185; }
-
-.status {
-    text-align: center;
-    min-height: 25px;
-    margin-top: 17px;
-    color: var(--muted);
-    font-size: 12px;
-}
-
-.status.success { color: #22d3ee; }
-
-.options-row {
-    display:flex;
-    justify-content:center;
-    gap:22px;
-    flex-wrap:wrap;
-    margin-top:23px;
-}
-
-.option {
-    display:flex;
-    align-items:center;
-    gap:8px;
-    font-size:12px;
-    color:var(--muted);
-}
-
-.option input { accent-color:var(--accent); }
-
-.split-layout {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:20px;
-}
-
-.stopwatch-display {
-    text-align:center;
-    font-family:'Orbitron',sans-serif;
-    font-size:clamp(35px,7vw,48px);
-    margin:45px 0;
-    font-variant-numeric:tabular-nums;
-}
-
-.lap-list {
-    max-height:200px;
-    overflow:auto;
-    margin-top:20px;
-}
-
-.lap {
-    display:flex;
-    justify-content:space-between;
-    padding:12px 5px;
-    border-bottom:1px solid var(--border);
-    font-size:13px;
-}
-
-.lap span:first-child { color:var(--muted); }
-
-.session-tag {
-    text-align:center;
-    display:table;
-    margin:20px auto;
-    padding:8px 17px;
-    border-radius:30px;
-    font-size:12px;
-    background:rgba(139,92,246,.15);
-    color:#b69aff;
-    font-weight:700;
-}
-
-.pomodoro-display {
-    font-family:'Orbitron',sans-serif;
-    font-size:clamp(42px,8vw,60px);
-    text-align:center;
-    margin:25px 0;
-    font-variant-numeric:tabular-nums;
-}
-
-.pomo-modes {
-    display:flex;
-    justify-content:center;
-    gap:9px;
-    flex-wrap:wrap;
-    margin-top:22px;
-}
-
-.mode-btn {
-    background:var(--input);
-    border:1px solid var(--border);
-    color:var(--muted);
-    padding:11px 15px;
-    border-radius:10px;
-    font-size:12px;
-}
-
-.mode-btn.active {
-    background:rgba(139,92,246,.2);
-    border-color:var(--accent);
-    color:var(--text);
-}
-
-.session-count {
-    text-align:center;
-    margin-top:20px;
-    color:var(--muted);
-    font-size:13px;
-}
-
-.settings-grid {
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:15px;
-    margin-top:25px;
-}
-
-.setting-card {
-    background:var(--input);
-    padding:20px;
-    border-radius:14px;
-    border:1px solid var(--border);
-}
-
-.setting-card h3 { font-size:14px; margin-bottom:9px; }
-
-.setting-card p {
-    color:var(--muted);
-    font-size:12px;
-    line-height:1.6;
-}
-
-.setting-card button {
-    margin-top:13px;
-}
-
-.toast {
-    position:fixed;
-    bottom:25px;
-    left:50%;
-    transform:translate(-50%,100px);
-    opacity:0;
-    z-index:30;
-    background:linear-gradient(110deg,#8b5cf6,#6366f1);
-    color:white;
-    padding:14px 22px;
-    border-radius:12px;
-    font-size:13px;
-    box-shadow:0 10px 35px rgba(0,0,0,.3);
-    transition:.4s;
-    text-align:center;
-}
-
-.toast.show {
-    transform:translate(-50%,0);
-    opacity:1;
-}
-
-footer {
-    text-align:center;
-    color:var(--muted);
-    font-size:11px;
-    padding:25px;
-    border-top:1px solid var(--border);
-}
-
-@media(max-width:700px) {
-    .navbar { padding:14px 4%; flex-wrap:wrap; gap:12px; }
-    .nav-links {
-        order:3;
-        width:100%;
-        overflow-x:auto;
-        justify-content:flex-start;
-    }
-    .nav-links a { white-space:nowrap; padding:9px 11px; }
-    .container { padding:35px 14px 45px; }
-    .panel { padding:23px 15px; }
-    .split-layout { grid-template-columns:1fr; }
-    .settings-grid { grid-template-columns:1fr; }
-    .timer-circle { width:255px;height:255px; }
-    .btn { padding:12px 16px; }
-}
-
-@media(max-width:380px) {
-    .timer-circle { width:225px;height:225px; }
-    .timer-display { font-size:31px; }
-    .controls { gap:7px; }
-    .btn { padding:11px 13px;font-size:12px; }
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+ --bg:#090d19;--panel:rgba(24,32,55,.78);--text:#f5f7ff;
+ --muted:#929bb4;--accent:#8b5cf6;--accent2:#22d3ee;
+ --border:rgba(255,255,255,.1);--input:#151d32;
+}
+body.light{
+ --bg:#eef1fa;--panel:rgba(255,255,255,.88);--text:#20243a;
+ --muted:#68718a;--border:rgba(0,0,0,.1);--input:#edf0f9;
+}
+body{
+ min-height:100vh;background:var(--bg);color:var(--text);
+ font-family:Inter,Segoe UI,Arial,sans-serif;transition:.3s;
+ overflow-x:hidden;
+}
+body:before,body:after{
+ content:"";position:fixed;width:350px;height:350px;border-radius:50%;
+ filter:blur(100px);opacity:.19;pointer-events:none;z-index:-1;
+}
+body:before{background:#8b5cf6;top:-130px;left:-100px}
+body:after{background:#06b6d4;bottom:-150px;right:-100px}
+header{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:22px 7%;border-bottom:1px solid var(--border);
+}
+.logo{font-size:25px;font-weight:800;letter-spacing:-1px}
+.logo span{color:var(--accent2)}
+.header-right{display:flex;align-items:center;gap:20px;color:var(--muted);font-size:13px}
+.theme{
+ border:1px solid var(--border);background:var(--panel);
+ color:var(--text);padding:10px 13px;border-radius:12px;cursor:pointer;
+}
+.container{max-width:1000px;margin:45px auto;padding:0 20px}
+.heading{text-align:center;margin-bottom:28px}
+.heading h1{font-size:32px;margin-bottom:8px}
+.heading p{color:var(--muted);font-size:14px}
+.tabs{
+ display:flex;justify-content:center;gap:10px;margin-bottom:25px;flex-wrap:wrap;
+}
+.tab{
+ padding:12px 23px;border:1px solid var(--border);border-radius:13px;
+ background:var(--panel);color:var(--muted);cursor:pointer;
+ font-size:14px;transition:.25s;
+}
+.tab.active,.tab:hover{
+ background:linear-gradient(120deg,#8b5cf6,#6366f1);
+ color:white;border-color:transparent;box-shadow:0 5px 20px #8b5cf644;
+}
+.panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:25px;padding:35px 25px;backdrop-filter:blur(20px);
+ box-shadow:0 20px 60px #00000020;text-align:center;
+}
+.mode-title{font-size:17px;color:var(--muted);margin-bottom:22px}
+.clock{
+ position:relative;width:270px;height:270px;margin:0 auto 25px;
+ display:grid;place-items:center;
+}
+.clock svg{position:absolute;inset:0;transform:rotate(-90deg);width:100%;height:100%}
+.track,.progress{fill:none;stroke-width:8}
+.track{stroke:var(--border)}
+.progress{
+ stroke:url(#gradient);stroke-linecap:round;
+ transition:stroke-dashoffset .35s linear;
+}
+.time{
+ font-size:43px;font-weight:800;letter-spacing:2px;
+ font-variant-numeric:tabular-nums;
+}
+.subtime{font-size:12px;color:var(--muted);margin-top:8px}
+.inputs{
+ display:flex;justify-content:center;align-items:center;gap:10px;margin:15px auto 25px;
+}
+.inputs input{
+ width:75px;padding:13px 5px;border-radius:11px;
+ border:1px solid var(--border);background:var(--input);
+ color:var(--text);text-align:center;font-size:19px;outline:none;
+}
+.inputs input:focus{border-color:var(--accent)}
+.inputs span{color:var(--muted)}
+.presets{
+ display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-bottom:25px;
+}
+.preset{
+ background:var(--input);border:1px solid var(--border);
+ color:var(--text);padding:9px 14px;border-radius:10px;cursor:pointer;
+}
+.preset:hover{border-color:var(--accent);color:var(--accent2)}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.btn{
+ padding:13px 25px;border:0;border-radius:12px;cursor:pointer;
+ font-size:14px;font-weight:700;transition:.2s;
+}
+.btn:hover{transform:translateY(-3px);filter:brightness(1.15)}
+.primary{background:linear-gradient(120deg,#8b5cf6,#6366f1);color:white}
+.secondary{background:var(--input);border:1px solid var(--border);color:var(--text)}
+.danger{background:#ef444420;color:#f87171;border:1px solid #ef444444}
+.status{margin-top:20px;color:var(--muted);font-size:13px;min-height:18px}
+.section{margin-top:25px}
+.section h3{font-size:15px;margin-bottom:15px}
+.laps{
+ max-height:160px;overflow:auto;text-align:left;
+ border-top:1px solid var(--border);margin-top:22px;
+}
+.lap{
+ display:flex;justify-content:space-between;padding:12px 5px;
+ border-bottom:1px solid var(--border);font-size:13px;
+}
+.lap span:last-child{color:var(--accent2);font-variant-numeric:tabular-nums}
+.pomodoro-info{color:var(--muted);font-size:13px;margin-bottom:18px}
+.pomo-options{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+footer{text-align:center;padding:30px;color:var(--muted);font-size:12px}
+.hidden{display:none!important}
+@media(max-width:500px){
+ header{padding:18px 5%}.container{margin:30px auto;padding:0 12px}
+ .panel{padding:27px 12px}.clock{width:235px;height:235px}
+ .time{font-size:36px}.heading h1{font-size:26px}
+ .header-right{gap:9px;font-size:11px}
+ .inputs input{width:65px}.btn{padding:12px 18px}
 }
 </style>
 </head>
-
 <body>
 
-<header class="navbar">
-    <div class="logo">◷ Chrono<span>X</span></div>
-
-    <nav class="nav-links">
-        <a href="#home" class="active" data-page="home">Home</a>
-        <a href="#countdown" data-page="countdown">Countdown</a>
-        <a href="#stopwatch" data-page="stopwatch">Stopwatch</a>
-        <a href="#pomodoro" data-page="pomodoro">Pomodoro</a>
-        <a href="#settings" data-page="settings">Settings</a>
-    </nav>
-
-    <div class="nav-actions">
-        <button class="icon-btn" id="themeBtn" title="Toggle theme">☀</button>
-        <button class="icon-btn" id="fullBtn" title="Fullscreen">⛶</button>
-    </div>
+<header>
+ <div class="logo">CHRONO<span>.</span></div>
+ <div class="header-right">
+  <span id="dateTime">Loading...</span>
+  <button class="theme" id="themeBtn" onclick="toggleTheme()">☀️</button>
+ </div>
 </header>
 
 <main class="container">
+ <div class="heading">
+  <h1>Time Management</h1>
+  <p>Stay focused. Make every second count.</p>
+ </div>
 
-    <div class="hero" id="home">
-        <div class="eyebrow">TIME MANAGEMENT MADE SIMPLE</div>
-        <h1>Make Every <span>Second Count.</span></h1>
-        <p>Your time. Your focus. Your productivity.</p>
-        <div class="clock" id="currentClock">Loading time...</div>
-    </div>
+ <nav class="tabs">
+  <button class="tab active" onclick="switchMode('timer',this)">⏱ Timer</button>
+  <button class="tab" onclick="switchMode('stopwatch',this)">◷ Stopwatch</button>
+  <button class="tab" onclick="switchMode('pomodoro',this)">🍅 Pomodoro</button>
+ </nav>
 
-    <!-- COUNTDOWN TIMER -->
-    <section class="section active" id="countdown">
-        <div class="panel">
-            <h2 class="panel-title">Countdown Timer</h2>
-            <p class="subtitle">Set your time and make every second productive.</p>
+ <section class="panel">
+  <div class="mode-title" id="modeTitle">COUNTDOWN TIMER</div>
 
-            <div class="timer-circle">
-                <svg viewBox="0 0 280 280">
-                    <defs>
-                        <linearGradient id="gradient">
-                            <stop offset="0%" stop-color="#8b5cf6"/>
-                            <stop offset="100%" stop-color="#06b6d4"/>
-                        </linearGradient>
-                    </defs>
-                    <circle class="track" cx="140" cy="140" r="130"/>
-                    <circle class="progress" id="countProgress" cx="140" cy="140" r="130"/>
-                </svg>
-                <div class="timer-content">
-                    <div class="timer-display" id="countDisplay">00:00:00</div>
-                    <div class="timer-label" id="countLabel">READY TO FOCUS</div>
-                </div>
-            </div>
+  <div class="clock">
+   <svg viewBox="0 0 270 270">
+    <defs>
+     <linearGradient id="gradient">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+     </linearGradient>
+    </defs>
+    <circle class="track" cx="135" cy="135" r="125"/>
+    <circle class="progress" id="progress" cx="135" cy="135" r="125"
+     stroke-dasharray="785.4" stroke-dashoffset="0"/>
+   </svg>
+   <div>
+    <div class="time" id="display">00:05:00</div>
+    <div class="subtime" id="displayLabel">HOURS : MINUTES : SECONDS</div>
+   </div>
+  </div>
 
-            <div class="input-section">
-                <p class="input-label">CUSTOM TIMER DURATION</p>
+  <!-- Countdown input -->
+  <div id="timerSettings">
+   <div class="inputs">
+    <input type="number" id="hours" min="0" max="99" value="0" aria-label="Hours">
+    <span>:</span>
+    <input type="number" id="minutes" min="0" max="59" value="5" aria-label="Minutes">
+    <span>:</span>
+    <input type="number" id="seconds" min="0" max="59" value="0" aria-label="Seconds">
+   </div>
 
-                <div class="time-inputs">
-                    <div>
-                        <input type="number" id="hours" min="0" max="99" value="0" aria-label="Hours">
-                        <div class="input-caption">HOURS</div>
-                    </div>
-                    <div>
-                        <input type="number" id="minutes" min="0" max="59" value="5" aria-label="Minutes">
-                        <div class="input-caption">MINUTES</div>
-                    </div>
-                    <div>
-                        <input type="number" id="seconds" min="0" max="59" value="0" aria-label="Seconds">
-                        <div class="input-caption">SECONDS</div>
-                    </div>
-                </div>
-            </div>
+   <div class="presets">
+    <button class="preset" onclick="setPreset(60)">1 min</button>
+    <button class="preset" onclick="setPreset(300)">5 min</button>
+    <button class="preset" onclick="setPreset(600)">10 min</button>
+    <button class="preset" onclick="setPreset(900)">15 min</button>
+    <button class="preset" onclick="setPreset(1800)">30 min</button>
+    <button class="preset" onclick="setPreset(3600)">1 hour</button>
+   </div>
+  </div>
 
-            <div class="presets">
-                <button class="preset" data-time="60">1 Min</button>
-                <button class="preset selected" data-time="300">5 Min</button>
-                <button class="preset" data-time="600">10 Min</button>
-                <button class="preset" data-time="900">15 Min</button>
-                <button class="preset" data-time="1500">25 Min</button>
-                <button class="preset" data-time="1800">30 Min</button>
-                <button class="preset" data-time="3600">1 Hour</button>
-            </div>
+  <!-- Pomodoro settings -->
+  <div id="pomodoroSettings" class="hidden">
+   <div class="pomodoro-info" id="pomoInfo">Work session • 25 minutes</div>
+   <div class="pomo-options">
+    <button class="preset" onclick="setPomo(25,5)">25 / 5</button>
+    <button class="preset" onclick="setPomo(50,10)">50 / 10</button>
+    <button class="preset" onclick="setPomo(15,3)">15 / 3</button>
+   </div>
+  </div>
 
-            <div class="controls">
-                <button class="btn primary" id="startCount">▶ Start</button>
-                <button class="btn" id="pauseCount">Ⅱ Pause</button>
-                <button class="btn" id="resumeCount">▶ Resume</button>
-                <button class="btn" id="resetCount">↻ Reset</button>
-                <button class="btn danger" id="clearCount">✕ Clear</button>
-            </div>
+  <div class="controls">
+   <button class="btn primary" id="startBtn" onclick="start()">▶ Start</button>
+   <button class="btn secondary" id="pauseBtn" onclick="pause()" disabled>Ⅱ Pause</button>
+   <button class="btn danger" onclick="reset()">↻ Reset</button>
+   <button class="btn secondary hidden" id="lapBtn" onclick="addLap()">＋ Lap</button>
+  </div>
 
-            <div class="status" id="countStatus">Ready when you are!</div>
+  <div class="status" id="status">Ready to begin</div>
 
-            <div class="options-row">
-                <label class="option">
-                    <input type="checkbox" id="alarmEnabled" checked>
-                    Alarm Sound
-                </label>
-            </div>
-        </div>
-    </section>
+  <div id="lapsArea" class="laps hidden"></div>
+ </section>
 
-    <!-- STOPWATCH -->
-    <section class="section" id="stopwatch">
-        <div class="panel">
-            <h2 class="panel-title">Precision Stopwatch</h2>
-            <p class="subtitle">Track your time with accuracy.</p>
-
-            <div class="stopwatch-display" id="stopDisplay">00:00:00</div>
-
-            <div class="controls">
-                <button class="btn primary" id="startStop">▶ Start</button>
-                <button class="btn" id="pauseStop">Ⅱ Pause</button>
-                <button class="btn" id="lapStop">⚑ Lap</button>
-                <button class="btn danger" id="resetStop">↻ Reset</button>
-            </div>
-
-            <div class="status" id="stopStatus">Ready to begin!</div>
-
-            <div style="max-width:450px;margin:auto;">
-                <h3 style="font-size:14px;margin-top:25px;">Lap Records</h3>
-                <div class="lap-list" id="lapList">
-                    <p class="subtitle" style="margin-top:18px;">No laps recorded yet.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- POMODORO -->
-    <section class="section" id="pomodoro">
-        <div class="panel">
-            <h2 class="panel-title">Pomodoro Focus</h2>
-            <p class="subtitle">Work smarter with focused sessions and breaks.</p>
-
-            <div class="session-tag" id="pomoTag">WORK SESSION</div>
-
-            <div class="pomodoro-display" id="pomoDisplay">25:00</div>
-
-            <div class="controls">
-                <button class="btn primary" id="startPomo">▶ Start</button>
-                <button class="btn" id="pausePomo">Ⅱ Pause</button>
-                <button class="btn" id="resetPomo">↻ Reset</button>
-            </div>
-
-            <div class="pomo-modes">
-                <button class="mode-btn active" data-mode="work">25 Min Work</button>
-                <button class="mode-btn" data-mode="short">5 Min Break</button>
-                <button class="mode-btn" data-mode="long">15 Min Break</button>
-            </div>
-
-            <div class="session-count">
-                Completed Work Sessions: <strong id="completedSessions">0</strong>
-            </div>
-
-            <div class="options-row">
-                <label class="option">
-                    <input type="checkbox" id="autoPomo" checked>
-                    Automatically switch sessions
-                </label>
-                <label class="option">
-                    <input type="checkbox" id="pomoAlarm" checked>
-                    Alarm Sound
-                </label>
-            </div>
-
-            <div class="status" id="pomoStatus">Ready to focus? Let's go!</div>
-        </div>
-    </section>
-
-    <!-- SETTINGS -->
-    <section class="section" id="settings">
-        <div class="panel">
-            <h2 class="panel-title">Settings</h2>
-            <p class="subtitle">Customize your ChronoX experience.</p>
-
-            <div class="settings-grid">
-                <div class="setting-card">
-                    <h3>🎨 Appearance</h3>
-                    <p>Switch between dark and light themes.</p>
-                    <button class="btn" id="settingsTheme">Toggle Theme</button>
-                </div>
-
-                <div class="setting-card">
-                    <h3>🔔 Countdown Alarm</h3>
-                    <p>Enable or disable the countdown completion sound.</p>
-                    <button class="btn" id="settingsAlarm">Toggle Alarm</button>
-                    <p id="alarmState">Alarm enabled</p>
-                </div>
-
-                <div class="setting-card">
-                    <h3>⛶ Fullscreen</h3>
-                    <p>Enjoy a distraction-free timer experience.</p>
-                    <button class="btn" id="settingsFull">Enter Fullscreen</button>
-                </div>
-
-                <div class="setting-card">
-                    <h3>⏱ Time Display</h3>
-                    <p>View the current local time in the header.</p>
-                    <div style="font-size:19px;margin-top:12px;" id="settingsClock">--:--:--</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
+ <div class="section" style="text-align:center">
+  <h3>✨ Your productivity starts now</h3>
+  <p style="color:var(--muted);font-size:13px">Focus on your goals, one second at a time.</p>
+ </div>
 </main>
 
-<footer>
-    © 2026 ChronoX. Make your time valuable. Built for productivity.
-</footer>
-
-<div class="toast" id="toast">🎉 Timer Completed!</div>
+<footer>CHRONO. • Smart Time Management Dashboard</footer>
 
 <script>
+const CIRCUMFERENCE=2*Math.PI*125;
+let mode='timer', interval=null, running=false;
+let remaining=300,total=300,elapsed=0;
+let pomoWork=25,pomoBreak=5,pomoPhase='work',laps=[];
+let audioContext=null;
 
-// ====================================
-// GENERAL NAVIGATION
-// ====================================
+const $=id=>document.getElementById(id);
 
-const sections = document.querySelectorAll('.section');
-const navLinks = document.querySelectorAll('.nav-links a');
-
-function showPage(page) {
-    if (!document.getElementById(page)) return;
-
-    sections.forEach(s => s.classList.remove('active'));
-    navLinks.forEach(a => a.classList.remove('active'));
-
-    document.getElementById(page).classList.add('active');
-
-    const link = document.querySelector(`[data-page="${page}"]`);
-    if (link) link.classList.add('active');
-
-    history.replaceState(null, '', '#' + page);
-    window.scrollTo({top:0,behavior:'smooth'});
+function formatTime(s){
+ s=Math.max(0,Math.floor(s));
+ const h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;
+ return [h,m,sec].map(v=>String(v).padStart(2,'0')).join(':');
 }
-
-navLinks.forEach(link => {
-    link.addEventListener('click', e => {
-        e.preventDefault();
-        showPage(link.dataset.page);
-    });
-});
-
-const initialPage = location.hash.slice(1);
-if (initialPage && document.getElementById(initialPage)) {
-    showPage(initialPage);
+function updateDisplay(){
+ let value=mode==='stopwatch'?elapsed:remaining;
+ $('display').textContent=formatTime(value);
+ $('progress').style.strokeDashoffset=
+ CIRCUMFERENCE*(1-(total>0?value/total:0));
 }
-
-// ====================================
-// CLOCK
-// ====================================
-
-function updateClock() {
-    const now = new Date();
-    const time = now.toLocaleTimeString();
-    const date = now.toLocaleDateString(undefined, {
-        weekday:'long',year:'numeric',month:'short',day:'numeric'
-    });
-
-    document.getElementById('currentClock').textContent =
-        date + ' • ' + time;
-
-    document.getElementById('settingsClock').textContent = time;
+function updateButtons(){
+ $('startBtn').textContent=running?'▶ Running':'▶ '+(mode==='timer'&&remaining<total&&remaining>0?'Resume':'Start');
+ $('startBtn').disabled=running;
+ $('pauseBtn').disabled=!running;
+ $('lapBtn').classList.toggle('hidden',mode!=='stopwatch');
 }
-
-setInterval(updateClock,1000);
-updateClock();
-
-// ====================================
-// COMMON HELPERS
-// ====================================
-
-function formatTime(total) {
-    total = Math.max(0,Math.ceil(total));
-
-    const h = Math.floor(total/3600);
-    const m = Math.floor((total%3600)/60);
-    const s = total%60;
-
-    return [h,m,s].map(n => String(n).padStart(2,'0')).join(':');
+function setInputs(seconds){
+ $('hours').value=Math.floor(seconds/3600);
+ $('minutes').value=Math.floor(seconds%3600/60);
+ $('seconds').value=seconds%60;
 }
-
-function showToast(message) {
-    const toast = document.getElementById('toast');
-    toast.textContent = message;
-    toast.classList.add('show');
-
-    clearTimeout(showToast.timeout);
-    showToast.timeout = setTimeout(() => {
-        toast.classList.remove('show');
-    },3500);
+function getInputSeconds(){
+ let h=Number($('hours').value),m=Number($('minutes').value),s=Number($('seconds').value);
+ if([h,m,s].some(v=>!Number.isInteger(v)||v<0))return -1;
+ if(h>99||m>59||s>59)return -1;
+ return h*3600+m*60+s;
 }
-
-// ====================================
-// ALARM SOUND
-// ====================================
-
-let audioContext;
-
-function playAlarm(enabled) {
-    if (!enabled) return;
-
-    try {
-        audioContext ||= new (window.AudioContext || window.webkitAudioContext)();
-
-        if (audioContext.state === 'suspended') {
-            audioContext.resume();
-        }
-
-        [0,0.35,0.7,1.05].forEach(delay => {
-            const oscillator = audioContext.createOscillator();
-            const gain = audioContext.createGain();
-
-            oscillator.type = 'sine';
-            oscillator.frequency.value = 850;
-
-            gain.gain.setValueAtTime(0.0001,audioContext.currentTime + delay);
-            gain.gain.exponentialRampToValueAtTime(
-                0.25,audioContext.currentTime + delay + 0.03
-            );
-            gain.gain.exponentialRampToValueAtTime(
-                0.0001,audioContext.currentTime + delay + 0.23
-            );
-
-            oscillator.connect(gain);
-            gain.connect(audioContext.destination);
-
-            oscillator.start(audioContext.currentTime + delay);
-            oscillator.stop(audioContext.currentTime + delay + 0.25);
-        });
-    } catch(e) {
-        console.warn('Audio unavailable',e);
+function setPreset(s){
+ if(running)return;
+ setInputs(s);remaining=total=s;updateDisplay();
+ $('status').textContent='Preset selected';
+}
+function start(){
+ if(running)return;
+ if(mode==='timer'){
+  if(remaining===total||remaining===0){
+   const value=getInputSeconds();
+   if(value<=0){$('status').textContent='Please enter a valid time.';return}
+   remaining=total=value;
+  }
+ }
+ if(mode==='pomodoro'&&remaining<=0)remaining=total=pomoPhase==='work'?pomoWork*60:pomoBreak*60;
+ running=true;
+ const startAt=Date.now();
+ const initial=mode==='stopwatch'?elapsed:remaining;
+ let lastSecond=0;
+ interval=setInterval(()=>{
+  const passed=Math.floor((Date.now()-startAt)/1000);
+  if(mode==='stopwatch'){
+   elapsed=initial+passed;
+  }else{
+   remaining=Math.max(0,initial-passed);
+   if(remaining===0){
+    clearInterval(interval);interval=null;running=false;
+    updateDisplay();updateButtons();
+    if(mode==='pomodoro'){
+     playSound();
+     pomoPhase=pomoPhase==='work'?'break':'work';
+     remaining=total=pomoPhase==='work'?pomoWork*60:pomoBreak*60;
+     $('pomoInfo').textContent=(pomoPhase==='work'?'Work session':'Break session')+' • '+(pomoPhase==='work'?pomoWork:pomoBreak)+' minutes';
+     $('status').textContent='Session completed! '+(pomoPhase==='work'?'Time for a break.':'Ready for another work session.');
+    }else{
+     $('status').textContent='🎉 Time is up! Great job!';
+     playSound();
     }
+    updateDisplay();return;
+   }
+  }
+  updateDisplay();
+ },200);
+ $('status').textContent='Timer is running...';
+ updateButtons();
 }
-
-// ====================================
-// COUNTDOWN TIMER
-// ====================================
-
-const CIRCUMFERENCE = 2 * Math.PI * 130;
-
-let countDuration = 300;
-let countRemaining = 300;
-let countDeadline = 0;
-let countInterval = null;
-let countState = 'idle';
-
-const countDisplay = document.getElementById('countDisplay');
-const countProgress = document.getElementById('countProgress');
-const countStatus = document.getElementById('countStatus');
-
-function updateCountDisplay() {
-    countDisplay.textContent = formatTime(countRemaining);
-
-    const fraction = countDuration > 0
-        ? countRemaining/countDuration
-        : 0;
-
-    countProgress.style.strokeDashoffset =
-        CIRCUMFERENCE * (1-Math.max(0,Math.min(1,fraction)));
+function pause(){
+ if(!running)return;
+ if(mode==='stopwatch'){
+  clearInterval(interval);interval=null;running=false;
+ }else{
+  // Capture accurate remaining time before pausing.
+  clearInterval(interval);interval=null;running=false;
+ }
+ $('status').textContent='Paused';
+ updateButtons();
 }
-
-function readInputs() {
-    const h = Number(document.getElementById('hours').value);
-    const m = Number(document.getElementById('minutes').value);
-    const s = Number(document.getElementById('seconds').value);
-
-    if (
-        !Number.isInteger(h) || !Number.isInteger(m) ||
-        !Number.isInteger(s) ||
-        h < 0 || h > 99 ||
-        m < 0 || m > 59 ||
-        s < 0 || s > 59
-    ) {
-        showToast('Please enter valid time values.');
-        return null;
-    }
-
-    const total = h*3600 + m*60 + s;
-
-    if (total <= 0) {
-        showToast('Please enter a duration greater than zero.');
-        return null;
-    }
-
-    return total;
+function reset(){
+ if(interval)clearInterval(interval);
+ interval=null;running=false;
+ laps=[];
+ if(mode==='timer'){
+  const v=getInputSeconds();
+  remaining=total=v>=0?v:0;
+ }else if(mode==='stopwatch'){
+  elapsed=0;total=1;
+ }else{
+  pomoPhase='work';remaining=total=pomoWork*60;
+  $('pomoInfo').textContent='Work session • '+pomoWork+' minutes';
+ }
+ $('lapsArea').innerHTML='';
+ updateDisplay();updateButtons();
+ $('status').textContent='Reset successfully';
 }
-
-function setInputs(total) {
-    document.getElementById('hours').value = Math.floor(total/3600);
-    document.getElementById('minutes').value = Math.floor((total%3600)/60);
-    document.getElementById('seconds').value = total%60;
+function switchMode(next,button){
+ if(interval)clearInterval(interval);
+ running=false;mode=next;
+ document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));
+ button.classList.add('active');
+ $('timerSettings').classList.toggle('hidden',mode!=='timer');
+ $('pomodoroSettings').classList.toggle('hidden',mode!=='pomodoro');
+ $('lapsArea').classList.toggle('hidden',mode!=='stopwatch');
+ $('modeTitle').textContent=mode==='timer'?'COUNTDOWN TIMER':mode==='stopwatch'?'STOPWATCH':'POMODORO FOCUS';
+ $('displayLabel').textContent=mode==='stopwatch'?'HOURS : MINUTES : SECONDS':'HOURS : MINUTES : SECONDS';
+ if(mode==='timer'){
+  const v=getInputSeconds();remaining=total=v>0?v:300;
+ }else if(mode==='stopwatch'){
+  elapsed=0;total=1;
+ }else{
+  pomoPhase='work';remaining=total=pomoWork*60;
+  $('pomoInfo').textContent='Work session • '+pomoWork+' minutes';
+ }
+ $('status').textContent='Ready to begin';
+ $('lapsArea').innerHTML='';
+ updateDisplay();updateButtons();
 }
-
-function updateCount() {
-    if (countState !== 'running') return;
-
-    countRemaining = Math.max(0,Math.ceil((countDeadline-Date.now())/1000));
-    updateCountDisplay();
-
-    if (Date.now() >= countDeadline) {
-        finishCount();
-    }
+function setPomo(w,b){
+ if(running)return;
+ pomoWork=w;pomoBreak=b;pomoPhase='work';
+ remaining=total=w*60;
+ $('pomoInfo').textContent='Work session • '+w+' minutes';
+ updateDisplay();
+ $('status').textContent='Pomodoro preset selected';
 }
-
-function stopCountInterval() {
-    clearInterval(countInterval);
-    countInterval = null;
+function addLap(){
+ if(mode!=='stopwatch'||!running)return;
+ laps.push(elapsed);
+ $('lapsArea').classList.remove('hidden');
+ $('lapsArea').innerHTML=laps.map((v,i)=>
+ `<div class="lap"><span>Lap ${i+1}</span><span>${formatTime(v)}</span></div>`
+ ).reverse().join('');
 }
-
-function startCount() {
-    if (countState === 'running') return;
-
-    const total = readInputs();
-    if (total === null) return;
-
-    countDuration = total;
-    countRemaining = total;
-    countDisplay.classList.remove('finished');
-
-    countDeadline = Date.now() + countRemaining*1000;
-    countState = 'running';
-
-    document.getElementById('countLabel').textContent = 'COUNTING DOWN';
-    countStatus.textContent = 'Timer is running...';
-    countStatus.classList.remove('success');
-
-    stopCountInterval();
-    countInterval = setInterval(updateCount,200);
-    updateCount();
+function playSound(){
+ try{
+  audioContext=audioContext||new(window.AudioContext||window.webkitAudioContext)();
+  [0,.25,.5].forEach(t=>{
+   const osc=audioContext.createOscillator();
+   const gain=audioContext.createGain();
+   osc.connect(gain);gain.connect(audioContext.destination);
+   osc.frequency.value=880;
+   gain.gain.setValueAtTime(.15,audioContext.currentTime+t);
+   gain.gain.exponentialRampToValueAtTime(.001,audioContext.currentTime+t+.2);
+   osc.start(audioContext.currentTime+t);
+   osc.stop(audioContext.currentTime+t+.2);
+  });
+ }catch(e){console.log('Audio unavailable',e)}
 }
-
-function pauseCount() {
-    if (countState !== 'running') return;
-
-    updateCount();
-    if (countState !== 'running') return;
-
-    countState = 'paused';
-    stopCountInterval();
-
-    countStatus.textContent = 'Timer paused.';
-    document.getElementById('countLabel').textContent = 'PAUSED';
+function toggleTheme(){
+ document.body.classList.toggle('light');
+ const light=document.body.classList.contains('light');
+ $('themeBtn').textContent=light?'🌙':'☀️';
 }
-
-function resumeCount() {
-    if (countState !== 'paused') return;
-
-    countDeadline = Date.now() + countRemaining*1000;
-    countState = 'running';
-
-    document.getElementById('countLabel').textContent = 'COUNTING DOWN';
-    countStatus.textContent = 'Timer resumed!';
-
-    countInterval = setInterval(updateCount,200);
-    updateCount();
+function updateDate(){
+ $('dateTime').textContent=new Date().toLocaleString('en-IN',{
+  weekday:'short',day:'2-digit',month:'short',
+  hour:'2-digit',minute:'2-digit',second:'2-digit'
+ });
 }
-
-function resetCount() {
-    stopCountInterval();
-
-    countState = 'idle';
-    countRemaining = countDuration;
-
-    countDisplay.classList.remove('finished');
-    document.getElementById('countLabel').textContent = 'READY TO FOCUS';
-    countStatus.textContent = 'Timer reset.';
-
-    updateCountDisplay();
-}
-
-function clearCount() {
-    stopCountInterval();
-
-    countState = 'idle';
-    countDuration = 0;
-    countRemaining = 0;
-
-    setInputs(0);
-    countDisplay.classList.remove('finished');
-
-    document.querySelectorAll('.preset').forEach(b => b.classList.remove('selected'));
-
-    document.getElementById('countLabel').textContent = 'READY TO FOCUS';
-    countStatus.textContent = 'Timer cleared.';
-
-    updateCountDisplay();
-}
-
-function finishCount() {
-    stopCountInterval();
-
-    countState = 'finished';
-    countRemaining = 0;
-
-    updateCountDisplay();
-
-    countDisplay.classList.add('finished');
-    document.getElementById('countLabel').textContent = 'TIME IS UP!';
-    countStatus.textContent = '🎉 Amazing! You completed your countdown.';
-    countStatus.classList.add('success');
-
-    playAlarm(document.getElementById('alarmEnabled').checked);
-
-    showToast('🎉 Time is up! Great job. Keep achieving!');
-
-    if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('ChronoX Timer', {
-            body:'Your countdown is complete. Great job!'
-        });
-    }
-}
-
-document.getElementById('startCount').onclick = startCount;
-document.getElementById('pauseCount').onclick = pauseCount;
-document.getElementById('resumeCount').onclick = resumeCount;
-document.getElementById('resetCount').onclick = resetCount;
-document.getElementById('clearCount').onclick = clearCount;
-
-// Preset timers
-
-document.querySelectorAll('.preset').forEach(button => {
-    button.addEventListener('click',() => {
-        stopCountInterval();
-
-        const total = Number(button.dataset.time);
-
-        countState = 'idle';
-        countDuration = total;
-        countRemaining = total;
-
-        setInputs(total);
-        updateCountDisplay();
-
-        countDisplay.classList.remove('finished');
-
-        document.getElementById('countLabel').textContent = 'READY TO FOCUS';
-        countStatus.textContent = 'Preset selected: '+button.textContent;
-
-        document.querySelectorAll('.preset').forEach(b => b.classList.remove('selected'));
-        button.classList.add('selected');
-    });
-});
-
-// Update custom values when edited
-
-['hours','minutes','seconds'].forEach(id => {
-    document.getElementById(id).addEventListener('input',() => {
-        stopCountInterval();
-        countState = 'idle';
-        countDisplay.classList.remove('finished');
-
-        const total = readInputs();
-
-        if (total !== null) {
-            countDuration = total;
-            countRemaining = total;
-            updateCountDisplay();
-            document.getElementById('countLabel').textContent = 'READY TO FOCUS';
-            countStatus.textContent = 'Custom duration selected.';
-        }
-    });
-});
-
-updateCountDisplay();
-
-// ====================================
-// STOPWATCH
-// ====================================
-
-let stopwatchElapsed = 0;
-let stopwatchStart = 0;
-let stopwatchRunning = false;
-let stopwatchInterval = null;
-let lapCount = 0;
-
-const stopDisplay = document.getElementById('stopDisplay');
-
-function getStopwatchTime() {
-    return stopwatchElapsed +
-        (stopwatchRunning ? Date.now()-stopwatchStart : 0);
-}
-
-function updateStopwatch() {
-    stopDisplay.textContent = formatTime(
-        Math.floor(getStopwatchTime()/1000)
-    );
-}
-
-function startStopwatch() {
-    if (stopwatchRunning) return;
-
-    stopwatchStart = Date.now();
-    stopwatchRunning = true;
-
-    clearInterval(stopwatchInterval);
-    stopwatchInterval = setInterval(updateStopwatch,100);
-
-    document.getElementById('stopStatus').textContent = 'Stopwatch running...';
-}
-
-function pauseStopwatch() {
-    if (!stopwatchRunning) return;
-
-    stopwatchElapsed += Date.now()-stopwatchStart;
-    stopwatchRunning = false;
-
-    clearInterval(stopwatchInterval);
-    updateStopwatch();
-
-    document.getElementById('stopStatus').textContent = 'Stopwatch paused.';
-}
-
-function resetStopwatch() {
-    stopwatchRunning = false;
-    clearInterval(stopwatchInterval);
-
-    stopwatchElapsed = 0;
-    lapCount = 0;
-
-    updateStopwatch();
-
-    document.getElementById('lapList').innerHTML =
-        '<p class="subtitle" style="margin-top:18px;">No laps recorded yet.</p>';
-
-    document.getElementById('stopStatus').textContent = 'Stopwatch reset.';
-}
-
-function recordLap() {
-    if (!stopwatchRunning) return;
-
-    const elapsed = getStopwatchTime();
-    lapCount++;
-
-    const row = document.createElement('div');
-    row.className = 'lap';
-
-    const label = document.createElement('span');
-    label.textContent = 'Lap '+lapCount;
-
-    const value = document.createElement('strong');
-    value.textContent = formatTime(Math.floor(elapsed/1000));
-
-    row.append(label,value);
-
-    const list = document.getElementById('lapList');
-
-    if (lapCount === 1) list.innerHTML = '';
-
-    list.prepend(row);
-}
-
-document.getElementById('startStop').onclick = startStopwatch;
-document.getElementById('pauseStop').onclick = pauseStopwatch;
-document.getElementById('resetStop').onclick = resetStopwatch;
-document.getElementById('lapStop').onclick = recordLap;
-
-// ====================================
-// POMODORO TIMER
-// ====================================
-
-const pomoDurations = {
-    work:25*60,
-    short:5*60,
-    long:15*60
-};
-
-const pomoNames = {
-    work:'WORK SESSION',
-    short:'SHORT BREAK',
-    long:'LONG BREAK'
-};
-
-let pomoMode = 'work';
-let pomoRemaining = pomoDurations.work;
-let pomoDeadline = 0;
-let pomoRunning = false;
-let pomoInterval = null;
-let completedSessions = 0;
-
-const pomoDisplay = document.getElementById('pomoDisplay');
-
-function updatePomoDisplay() {
-    pomoDisplay.textContent = formatTime(pomoRemaining).slice(3);
-    document.getElementById('pomoTag').textContent = pomoNames[pomoMode];
-}
-
-function stopPomoInterval() {
-    clearInterval(pomoInterval);
-    pomoInterval = null;
-}
-
-function updatePomo() {
-    if (!pomoRunning) return;
-
-    pomoRemaining = Math.max(0,Math.ceil((pomoDeadline-Date.now())/1000));
-    updatePomoDisplay();
-
-    if (Date.now() >= pomoDeadline) {
-        finishPomo();
-    }
-}
-
-function startPomo() {
-    if (pomoRunning) return;
-
-    if (pomoRemaining <= 0) {
-        pomoRemaining = pomoDurations[pomoMode];
-    }
-
-    pomoDeadline = Date.now()+pomoRemaining*1000;
-    pomoRunning = true;
-
-    stopPomoInterval();
-    pomoInterval = setInterval(updatePomo,200);
-
-    document.getElementById('pomoStatus').textContent = 'Focus session running...';
-    updatePomo();
-}
-
-function pausePomo() {
-    if (!pomoRunning) return;
-
-    updatePomo();
-    if (!pomoRunning) return;
-
-    pomoRunning = false;
-    stopPomoInterval();
-
-    document.getElementById('pomoStatus').textContent = 'Session paused.';
-}
-
-function resetPomo() {
-    pomoRunning = false;
-    stopPomoInterval();
-
-    pomoRemaining = pomoDurations[pomoMode];
-    updatePomoDisplay();
-
-    document.getElementById('pomoStatus').textContent = 'Session reset.';
-}
-
-function selectPomoMode(mode) {
-    pomoRunning = false;
-    stopPomoInterval();
-
-    pomoMode = mode;
-    pomoRemaining = pomoDurations[mode];
-
-    document.querySelectorAll('.mode-btn').forEach(b => {
-        b.classList.toggle('active',b.dataset.mode === mode);
-    });
-
-    updatePomoDisplay();
-
-    document.getElementById('pomoStatus').textContent =
-        pomoNames[mode]+' selected.';
-}
-
-function finishPomo() {
-    pomoRunning = false;
-    stopPomoInterval();
-
-    pomoRemaining = 0;
-    updatePomoDisplay();
-
-    playAlarm(document.getElementById('pomoAlarm').checked);
-
-    if (pomoMode === 'work') {
-        completedSessions++;
-
-        document.getElementById('completedSessions').textContent =
-            completedSessions;
-    }
-
-    document.getElementById('pomoStatus').textContent =
-        'Session completed! Great work.';
-
-    showToast('🎉 '+pomoNames[pomoMode]+' completed!');
-
-    if ('Notification' in window && Notification.permission === 'granted') {
-        new Notification('ChronoX Pomodoro',{
-            body:pomoNames[pomoMode]+' completed!'
-        });
-    }
-
-    if (document.getElementById('autoPomo').checked) {
-        const nextMode = pomoMode === 'work'
-            ? (completedSessions % 4 === 0 ? 'long':'short')
-            : 'work';
-
-        selectPomoMode(nextMode);
-        startPomo();
-    }
-}
-
-document.getElementById('startPomo').onclick = startPomo;
-document.getElementById('pausePomo').onclick = pausePomo;
-document.getElementById('resetPomo').onclick = resetPomo;
-
-document.querySelectorAll('.mode-btn').forEach(button => {
-    button.addEventListener('click',() => {
-        selectPomoMode(button.dataset.mode);
-    });
-});
-
-updatePomoDisplay();
-
-// ====================================
-// DARK / LIGHT THEME
-// ====================================
-
-function toggleTheme() {
-    document.body.classList.toggle('light');
-
-    const isLight = document.body.classList.contains('light');
-
-    document.getElementById('themeBtn').textContent =
-        isLight ? '☾':'☀';
-
-    localStorage.setItem('chronox-theme',isLight?'light':'dark');
-}
-
-if (localStorage.getItem('chronox-theme') === 'light') {
-    document.body.classList.add('light');
-    document.getElementById('themeBtn').textContent = '☾';
-}
-
-document.getElementById('themeBtn').onclick = toggleTheme;
-document.getElementById('settingsTheme').onclick = toggleTheme;
-
-// ====================================
-// FULLSCREEN
-// ====================================
-
-async function toggleFullscreen() {
-    try {
-        if (!document.fullscreenElement) {
-            await document.documentElement.requestFullscreen();
-        } else {
-            await document.exitFullscreen();
-        }
-    } catch(e) {
-        showToast('Fullscreen is not supported here.');
-    }
-}
-
-document.getElementById('fullBtn').onclick = toggleFullscreen;
-document.getElementById('settingsFull').onclick = toggleFullscreen;
-
-document.addEventListener('fullscreenchange',() => {
-    document.getElementById('settingsFull').textContent =
-        document.fullscreenElement ? 'Exit Fullscreen':'Enter Fullscreen';
-});
-
-// ====================================
-// ALARM SETTINGS
-// ====================================
-
-document.getElementById('settingsAlarm').onclick = () => {
-    const alarm = document.getElementById('alarmEnabled');
-
-    alarm.checked = !alarm.checked;
-
-    updateAlarmLabel();
-};
-
-function updateAlarmLabel() {
-    document.getElementById('alarmState').textContent =
-        document.getElementById('alarmEnabled').checked
-            ? 'Alarm enabled':'Alarm disabled';
-
-    document.getElementById('settingsAlarm').textContent =
-        document.getElementById('alarmEnabled').checked
-            ? 'Disable Alarm':'Enable Alarm';
-}
-
-document.getElementById('alarmEnabled').addEventListener('change',updateAlarmLabel);
-updateAlarmLabel();
-
-// ====================================
-// NOTIFICATION PERMISSION
-// ====================================
-
-if ('Notification' in window && Notification.permission === 'default') {
-    // Ask permission only after the user interacts with the page.
-    document.addEventListener('click',function requestNotifications() {
-        Notification.requestPermission();
-        document.removeEventListener('click',requestNotifications);
-    },{once:true});
-}
-
-// ====================================
-// HANDLE BACKGROUND TAB ACCURACY
-// ====================================
-
-document.addEventListener('visibilitychange',() => {
-    if (!document.hidden) {
-        if (countState === 'running') updateCount();
-        if (pomoRunning) updatePomo();
-        updateStopwatch();
-    }
-});
-
-// Keep timers synchronized when the browser window regains focus.
-
-window.addEventListener('focus',() => {
-    if (countState === 'running') updateCount();
-    if (pomoRunning) updatePomo();
-    updateStopwatch();
-});
-
+setInterval(updateDate,1000);updateDate();
+updateDisplay();updateButtons();
 </script>
-
 </body>
 </html>
+
